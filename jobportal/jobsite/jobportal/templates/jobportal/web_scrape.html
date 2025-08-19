@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>JobPortal Web-Scraping</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #f5f6fa;
+      --text-color: #333;
+      --card-bg: #fff;
+      --accent-color: #2d4de0;
+      --gradient: linear-gradient(to right, #2d4de0, #2339a7);
+      --hover-gradient: linear-gradient(to right, #1f36c9, #1a2f91);
+      --job-card-bg: #fafafa;
+      --input-bg: #fff;
+      --input-border: #ccc;
+      --card-h4-color: #aaa;
+      --job-card-p-color: #666;
+    }
+    body.dark-mode {
+      --bg-color: #000;
+      --text-color: #f5f5f5;
+      --card-bg: #121212;
+      --accent-color: #4e9eff;
+      --gradient: linear-gradient(to right, #4e9eff, #3570c1);
+      --hover-gradient: linear-gradient(to right, #3478d3, #285bb0);
+      --job-card-bg: #191919;
+      --input-bg: #1a1a1a;
+      --input-border: #333;
+      --card-h4-color: #c2c2c2;
+      --job-card-p-color: #bdbdbd;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      transition: background-color 0.3s, color 0.3s, box-shadow 0.3s;
+    }
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+    }
+    header {
+      background-color: var(--card-bg);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+      position: relative;
+      z-index: 100;
+    }
+    .logo {
+      font-weight: bold;
+      font-size: 1.6rem;
+      color: var(--accent-color);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+    nav a {
+      text-decoration: none;
+      color: var(--text-color);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      white-space: nowrap;
+      transition: color 0.2s, transform 0.2s;
+    }
+    nav a.active, nav a:hover {
+      color: var(--accent-color);
+      transform: translateY(-1px);
+    }
+    #theme-toggle {
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      cursor: pointer;
+      color: var(--text-color);
+      margin-left: 1rem;
+      transition: color 0.2s;
+    }
+    #theme-toggle:hover {
+      color: var(--accent-color);
+    }
+    .dashboard, .webscrape-section {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+    .webscrape-section {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+    .card {
+      background-color: var(--card-bg);
+      padding: 1.8rem 2rem;
+      border-radius: 12px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+    .card h1 {
+      text-align: center;
+      font-size: 2rem;
+      margin-bottom: 1rem;
+      color: var(--accent-color);
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+    form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+    }
+    input[type="text"] {
+      flex: 1 1 70%;
+      padding: 0.8rem;
+      border: 1px solid var(--input-border);
+      border-radius: 6px;
+      font-size: 1rem;
+      background-color: var(--input-bg);
+      color: var(--text-color);
+      transition: border 0.2s ease;
+    }
+    input[type="text"]:focus {
+      border-color: var(--accent-color);
+      outline: none;
+    }
+    button {
+      flex: 1 1 25%;
+      padding: 0.85rem;
+      background: var(--gradient);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.3s ease, transform 0.2s ease;
+      font-weight: 500;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    button:hover {
+      background: var(--hover-gradient);
+      transform: translateY(-1px);
+    }
+    .output-area {
+      background-color: var(--job-card-bg);
+      border-radius: 8px;
+      min-height: 90px;
+      padding: 1.1rem 1.2rem;
+      color: var(--text-color);
+      margin-top: 1rem;
+      font-size: 1.07rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      word-break: break-word;
+      transition: background 0.3s, color 0.3s;
+    }
+    body.dark-mode .output-area {
+      background-color: #232334;
+      color: #eee;
+    }
+    #log-area {
+      margin-top: 1.5rem;
+    }
+    #log-list {
+      margin-top: 0.75rem;
+      padding-left: 1rem;
+    }
+    #log-list li {
+      margin-bottom: 0.4rem;
+      font-size: 0.97rem;
+    }
+    @media (max-width: 700px) {
+      .card, .webscrape-section {
+        padding: 1rem;
+      }
+      form {
+        flex-direction: column;
+      }
+      input[type="text"], button {
+        flex: 1 1 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="logo"><i class="fas fa-briefcase"></i> JobPortal</div>
+  <nav>
+    <a href="/"><i class="fas fa-home"></i> Home</a>
+    <a href="/web-scrape/" class="active"><i class="fas fa-chart-line"></i> Web-Scraping</a>
+    <button id="theme-toggle" title="Toggle Theme" aria-label="Toggle Theme">🌓</button>
+  </nav>
+</header>
+
+<div class="webscrape-section">
+  <div class="card">
+    <h1><i class="fas fa-chart-line"></i> Web Scraping</h1>
+    <form id="scrape-form">
+      <input type="text" name="keyword" placeholder="Enter job keywords, e.g. Accountant, Marketing, Sales" required>
+      <button type="submit"><i class="fas fa-search"></i> Scrape Now</button>
+    </form>
+    <div class="output-area" id="output">
+      Enter a keyword and click "Scrape Now" to fetch job data.
+    </div>
+  </div>
+  <div class="card output-area" id="log-area" style="margin-bottom:2.5rem;">
+    <b>Scrape History:</b>
+    <ul id="log-list"></ul>
+  </div>
+</div>
+
+<script>
+  // Theme logic consistent with dashboard
+  const toggleButton = document.getElementById('theme-toggle');
+  const body = document.body;
+  const savedTheme = localStorage.getItem('theme');
+  if (savedTheme && savedTheme === "dark-mode") body.classList.add("dark-mode");
+  toggleButton.addEventListener('click', () => {
+    body.classList.toggle('dark-mode');
+    localStorage.setItem('theme', body.classList.contains('dark-mode') ? 'dark-mode' : '');
+  });
+
+  // Scrape submission logic
+  document.getElementById('scrape-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    let keyword_str = this.keyword.value.trim();
+    if (!keyword_str) return;
+    let keywords = keyword_str.split(',').map(s => s.trim()).filter(Boolean);
+    if (keywords.length === 0) return;
+    const output = document.getElementById('output');
+    output.textContent = "Scraping in progress... Please wait. This may take a few minutes.";
+    fetch('/run-scraper/', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({keywords: keywords}),
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) {
+        output.textContent = data.message + " Refresh the dashboard after a few minutes to see results.";
+      } else {
+        output.textContent = "Error: " + (data.error || "Something went wrong.");
+      }
+    })
+    .catch(err => {
+      output.textContent = "Error: " + err;
+    });
+  });
+
+  // Scrape log updater
+  function updateLogPanel() {
+    fetch('/get-scrape-log/')
+    .then(res => res.json())
+    .then(data => {
+      const logList = document.getElementById('log-list');
+      logList.innerHTML = '';
+      data.log.forEach(line => {
+        const li = document.createElement('li');
+        li.textContent = line.trim();
+        logList.appendChild(li);
+      });
+    })
+    .catch(err => {
+      // Optionally show an error
+    });
+  }
+  setInterval(updateLogPanel, 2000);
+  updateLogPanel();
+</script>
+
+</body>
+</html>
